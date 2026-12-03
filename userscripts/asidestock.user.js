@@ -444,9 +444,9 @@
       `<style>${CSS}</style>` +
       `<aside id="asidestock-panel" lang="${LANG}" aria-labelledby="asidestock-title">` +
       `<header title="${T.dragHint}">` +
+      `<button type="button" class="head-btn min-btn" aria-controls="asidestock-body"></button>` +
       `<h2><span class="title" id="asidestock-title">asidestock</span> <span class="count"></span></h2>` +
       `<button type="button" class="head-btn move-btn"></button>` +
-      `<button type="button" class="head-btn min-btn" aria-controls="asidestock-body"></button>` +
       `</header>` +
       `<div class="body" id="asidestock-body"></div>` +
       `</aside>`;
