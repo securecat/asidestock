@@ -53,9 +53,10 @@
       opSep: '／',
       opNone: '更新',
       corners: { tl: '左上', tr: '右上', br: '右下', bl: '左下' },
+      moveText: 'パネル移動',
       moveBtn: (now, next) => now
-        ? `パネルの位置を変える（今は${now}、押すと${next}へ）`
-        : `パネルの位置を変える（押すと${next}へ）`,
+        ? `パネル移動（今は${now}、押すと${next}へ）`
+        : `パネル移動（押すと${next}へ）`,
     },
     en: {
       count: n => (n === 1 ? '1 list' : `${n} lists`),
@@ -83,6 +84,7 @@
       opSep: '; ',
       opNone: 'updated',
       corners: { tl: 'top left', tr: 'top right', br: 'bottom right', bl: 'bottom left' },
+      moveText: 'Move panel',
       moveBtn: (now, next) => now
         ? `Move panel (now ${now}; press to move to ${next})`
         : `Move panel (press to move to ${next})`,
@@ -294,7 +296,8 @@
     .desc:empty::before { content:attr(data-placeholder); font-style:italic; }
     [contenteditable]:focus { outline:2px solid var(--accent); outline-offset:1px; border-radius:4px; }
     input { accent-color:var(--accent); width:20px; height:20px; margin:2px 0 0; cursor:pointer; }
-    .add { margin-top:2px; }
+    .add-row { display:flex; align-items:center; gap:8px; margin-top:2px; }
+    .move-btn { margin-left:auto; }
     .empty { color:var(--muted); margin:6px 2px; }
   `;
 
@@ -391,7 +394,9 @@
       save();
       render();
     });
-    sec.append(add);
+    const addRow = el('div', 'add-row');
+    addRow.append(add);
+    sec.append(addRow);
     return sec;
   }
 
@@ -403,10 +408,13 @@
     const ids = state ? state.setOrder.filter(k => state.sets[k] && !state.sets[k].hidden) : [];
     root.querySelector('.count').textContent = ids.length ? T.count(ids.length) : '';
     if (!ids.length) {
-      body.append(el('p', 'empty', T.empty));
-      return;
+      body.append(el('p', 'empty', T.empty), el('div', 'add-row'));
+    } else {
+      ids.forEach(sid => body.append(renderSet(sid, state.sets[sid])));
     }
-    ids.forEach(sid => body.append(renderSet(sid, state.sets[sid])));
+    // パネル移動ボタンは、うっかり押さないようヘッダーから離し、いちばん下の行の右端に置く
+    const rows = body.querySelectorAll('.add-row');
+    rows[rows.length - 1].append(moveBtn);
   }
 
   // 四隅の定位置。左上が既定（右上だと本文にかぶるため上は 72px あける）
@@ -430,7 +438,6 @@
     const now = ui.pos ? null : cornerOf();
     const next = now ? CORNERS[(CORNERS.indexOf(now) + 1) % 4] : 'tl';
     const moveLabel = T.moveBtn(now && T.corners[now], T.corners[next]);
-    moveBtn.textContent = now ? { tl: '◰', tr: '◳', br: '◲', bl: '◱' }[now] : '◇';
     moveBtn.title = moveLabel;
     moveBtn.setAttribute('aria-label', moveLabel);
     moveBtn.dataset.next = next;
@@ -454,13 +461,14 @@
       `<header title="${T.dragHint}">` +
       `<button type="button" class="head-btn min-btn" aria-controls="asidestock-body"></button>` +
       `<h2><span class="title" id="asidestock-title">asidestock</span> <span class="count"></span></h2>` +
-      `<button type="button" class="head-btn move-btn"></button>` +
       `</header>` +
       `<div class="body" id="asidestock-body"></div>` +
       `</aside>`;
     panel = root.querySelector('#asidestock-panel');
     minBtn = root.querySelector('.min-btn');
-    moveBtn = root.querySelector('.move-btn');
+    // render のたびに付け替えるので、要素は1つだけ作って使い回す
+    moveBtn = el('button', 'move-btn', T.moveText);
+    moveBtn.type = 'button';
     const header = root.querySelector('header');
 
     // ドラッグできない人のための代替。押すたびに四隅を巡る

@@ -19,7 +19,7 @@ For the UI, we target WCAG 2.2 Level AA, and we treat it as a minimum, not a cei
 
 ## Known Limitations
 
-- The panel stays in a fixed position on the screen, so it can cover the element that has focus on the claude.ai page. If this happens, collapse the panel with the "−" button at the left end of its header, or move it to another corner with the position button at the right end.
+- The panel stays in a fixed position on the screen, so it can cover the element that has focus on the claude.ai page. If this happens, collapse the panel with the "−" button at the left end of its header, or move it to another corner with the "Move panel" button at the bottom of the panel.
 - The panel is added at the end of the page, so pressing Tab reaches it only after all of claude.ai's own controls. With a screen reader, you can jump to it with landmark navigation: it is a complementary landmark named "asidestock".
 - Changes to the panel are not announced. Instead, where Claude's reply contained a JSON block, asidestock leaves a button that says what was added or updated. Pressing it shows or hides the original JSON.
 - asidestock works by reading and changing the claude.ai page. When claude.ai changes its page, asidestock may stop working correctly until it is updated.
@@ -70,7 +70,7 @@ After the change, check that everything can be operated with a keyboard alone, a
 In this project, also note the following:
 
 - Add every piece of text shown in the UI, including `aria-label` and `title`, to both `ja` and `en` in `STR`
-- Keep a way to do everything without dragging. Moving the panel by dragging must stay possible with the position button as well
+- Keep a way to do everything without dragging. Moving the panel by dragging must stay possible with the "Move panel" button as well
 - The buttons placed in Claude's replies are inside the claude.ai page, not inside the panel's Shadow DOM. They inherit the page's colors and fonts, so don't give them fixed colors
 
 ## Ownership and Maintenance
@@ -104,7 +104,7 @@ UIは WCAG 2.2 のレベル AA を目標とし、これを上限ではなく下�
 
 ## 既知の制限
 
-- パネルは画面の決まった位置に固定して表示するため、claude.ai の画面でフォーカスのある要素を覆ってしまうことがあります。その場合は、パネルのヘッダーの左端にある「−」ボタンでたたむか、右端にある位置ボタンで別の隅へ動かしてください。
+- パネルは画面の決まった位置に固定して表示するため、claude.ai の画面でフォーカスのある要素を覆ってしまうことがあります。その場合は、パネルのヘッダーの左端にある「−」ボタンでたたむか、パネルのいちばん下にある「パネル移動」ボタンで別の隅へ動かしてください。
 - パネルはページの末尾に追加されるため、Tab キーでは claude.ai 側のすべての操作要素の後にたどり着きます。スクリーンリーダーでは、ランドマークのナビゲーションで移動できます。パネルは「asidestock」という名前の補足（complementary）ランドマークです。
 - パネルの内容が変わっても、読み上げで通知はしません。その代わりに、Claude の返答の中で JSON ブロックがあった場所に、何を追加・更新したかを示すボタンを残します。押すと元の JSON を表示／非表示にできます。
 - asidestock は claude.ai の画面を読み取り、書き換えて動いています。claude.ai の画面が変わると、asidestock が更新されるまで正しく動かなくなることがあります。
@@ -155,7 +155,7 @@ UIを変更するときは、次を守ってください。
 このプロジェクトでは、次のことにも注意してください。
 
 - UIに表示する文言は、`aria-label` や `title` も含めて、すべて `STR` の `ja` と `en` の両方に追加する
-- ドラッグしなくてもすべての操作ができるようにしておく。ドラッグでのパネルの移動は、位置ボタンでもできる状態を保つ
+- ドラッグしなくてもすべての操作ができるようにしておく。ドラッグでのパネルの移動は、「パネル移動」ボタンでもできる状態を保つ
 - Claude の返答の中に置くボタンは、パネルの Shadow DOM の中ではなく、claude.ai のページの中にある。色や文字はページから受け継ぐので、固定の色を付けない
 
 ## 責任者と保守
