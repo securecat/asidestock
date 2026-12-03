@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         asidestock
 // @namespace    https://github.com/securecat/asidestock
-// @version      1.0.1
+// @version      1.0.2
 // @description  Picks up option lists that Claude writes in a JSON notation and keeps them in a small panel beside the chat.
 // @description:ja Claudeが決まったJSON記法で出した案リストを拾って、チャットの脇の小さなパネルにためておく
 // @author       https://github.com/securecat
@@ -233,7 +233,7 @@
     #asidestock-panel {
       --bg:#FCFCFD; --ink:#1A1A1A; --muted:#666666; --line:#E3E6EB; --frame:#767676;
       --accent:#2F6F8F; --accent-soft:#EAF2F6;
-      position:fixed; width:300px; max-height:70vh; display:flex; flex-direction:column;
+      position:fixed; z-index:2147483000; width:300px; max-height:70vh; display:flex; flex-direction:column;
       background:var(--bg); color:var(--ink); border:1px solid var(--frame); border-radius:12px;
       box-shadow:0 6px 24px rgba(15,20,30,.14);
       font:13px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
