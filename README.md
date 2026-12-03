@@ -15,22 +15,11 @@ See [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) for supported environments, known 
 
 ## Changelog
 
-### [1.1.0] - 2026-12-03
-
-#### Added
-
-- A position button at the right end of the panel header. Each press moves the panel to the next corner (top left → top right → bottom right → bottom left), so you can move it without dragging.
+### [1.1.1] - 2026-12-03
 
 #### Changed
 
-- Made the panel text larger (16px in Japanese, 14px in English) and switched the font to the browser's sans-serif font.
-- Moved the collapse button to the left end of the panel header.
-
-#### Fixed
-
-- Fixed the panel being hidden under claude.ai's side menu after a change to claude.ai.
-- The badges that replace JSON blocks in the chat are now buttons, so they can be operated with a keyboard, and screen readers announce whether the JSON is shown.
-- Made it easier to see when the pointer is over a button: the button's border now becomes thicker or appears.
+- Moved the position button out of the panel header, where it was easy to press by mistake. It is now a "Move panel" button at the right end of the bottom row of the panel, next to the last "+ Add option" button.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
@@ -53,21 +42,10 @@ Claudeのチャット中に、複数の案や方針が提示された場合に�
 
 ## 更新履歴
 
-### [1.1.0] - 2026-12-03
-
-#### 追加
-
-- パネルのヘッダーの右端に位置ボタンを追加。押すたびにパネルが次の隅（左上→右上→右下→左下）へ移動するので、ドラッグしなくても動かせる。
+### [1.1.1] - 2026-12-03
 
 #### 変更
 
-- パネルの文字を大きく（日本語 16px、英語 14px）し、フォントをブラウザのゴシック体（sans-serif）に変更。
-- たたむボタンを、パネルのヘッダーの左端に移動。
-
-#### 修正
-
-- claude.ai の画面変更により、パネルが左メニューの下に隠れるようになっていた問題を修正。
-- チャット内で JSON ブロックの代わりに表示するバッジをボタンにし、キーボードで操作でき、JSON の表示／非表示の状態がスクリーンリーダーで読み上げられるようにした。
-- ボタンにポインターを重ねたときに、枠線が太くなる・現れるようにして、変化に気づきやすくした。
+- うっかり押しやすかったため、位置ボタンをパネルのヘッダーから外した。代わりに「パネル移動」ボタンとして、パネルのいちばん下の行（最後の「＋ 案を足す」の右）に置いた。
 
 全履歴は [CHANGELOG.md](CHANGELOG.md) を参照。

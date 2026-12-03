@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-03
+
+### Changed
+
+- Moved the position button out of the panel header, where it was easy to press by mistake. It is now a "Move panel" button at the right end of the bottom row of the panel, next to the last "+ Add option" button.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
@@ -42,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/) に準拠し、
 バージョン管理は [Semantic Versioning](https://semver.org/lang/ja/) に従います。
+
+## [1.1.1] - 2026-12-03
+
+### 変更
+
+- うっかり押しやすかったため、位置ボタンをパネルのヘッダーから外した。代わりに「パネル移動」ボタンとして、パネルのいちばん下の行（最後の「＋ 案を足す」の右）に置いた。
 
 ## [1.1.0] - 2026-12-03
 
