@@ -202,8 +202,15 @@
     badge.title = T.badgeTitle;
     badge.setAttribute('aria-expanded', 'false');
     badge.style.cssText =
-      'display:inline-block;margin:6px 0;padding:3px 10px;font:inherit;color:inherit;background:transparent;' +
-      'text-align:start;border:1px dashed currentColor;border-radius:999px;cursor:pointer;';
+      'display:inline-block;margin:6px 0;padding:3px 10px;font:inherit;color:inherit;' +
+      'background:transparent;text-align:start;border:1px dashed currentColor;border-radius:999px;cursor:pointer;';
+    // ページ内なので :hover が書けない。hover 中は枠線を太い実線にする（padding で減らして大きさを保つ）
+    badge.addEventListener('pointerenter', () => {
+      Object.assign(badge.style, { border: '3px solid currentColor', padding: '1px 8px' });
+    });
+    badge.addEventListener('pointerleave', () => {
+      Object.assign(badge.style, { border: '1px dashed currentColor', padding: '3px 10px' });
+    });
     badge.addEventListener('click', () => {
       const show = box.style.display === 'none';
       box.style.display = show ? '' : 'none';
@@ -264,13 +271,14 @@
     h2 { margin:0; flex:1; min-width:0; display:flex; align-items:baseline; gap:6px;
          font-size:1em; font-weight:600; line-height:1.5; }
     .count { color:var(--muted); font-weight:400; }
-    button { background:none; border:none; color:var(--muted); cursor:pointer; font:inherit;
-             min-width:24px; min-height:24px; padding:2px 6px; border-radius:6px; }
-    button:hover { color:var(--accent); }
+    /* hover は色の変化だけに頼らず、枠線の有無・太さで分かるようにする */
+    button { box-sizing:border-box; background:none; border:2px solid transparent; color:var(--muted);
+             cursor:pointer; font:inherit; min-width:24px; min-height:24px; padding:0 4px; border-radius:6px; }
+    button:hover { color:var(--ink); border-color:var(--ink); }
     button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
     .head-btn { flex:none; width:28px; height:28px; padding:0; display:grid; place-items:center;
                 border:1px solid var(--ink); color:var(--ink); font-size:16px; line-height:1; }
-    .head-btn:hover { color:var(--ink); background:var(--accent-soft); }
+    .head-btn:hover { border-width:3px; }
     .body { overflow:auto; padding:6px 8px 10px; }
     #asidestock-panel.min .body { display:none; }
     #asidestock-panel.min header { border-bottom:none; }
