@@ -278,7 +278,7 @@
     button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
     .head-btn { flex:none; width:28px; height:28px; padding:0; display:grid; place-items:center;
                 border:1px solid var(--ink); color:var(--ink); font-size:16px; line-height:1; }
-    .head-btn:hover { border-width:3px; }
+    .head-btn:hover { border-width:3px; background:var(--accent-soft); }
     .body { overflow:auto; padding:6px 8px 10px; }
     #asidestock-panel.min .body { display:none; }
     #asidestock-panel.min header { border-bottom:none; }
