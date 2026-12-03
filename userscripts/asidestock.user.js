@@ -52,6 +52,10 @@
       opJoin: '・',
       opSep: '／',
       opNone: '更新',
+      corners: { tl: '左上', tr: '右上', br: '右下', bl: '左下' },
+      moveBtn: (now, next) => now
+        ? `パネルの位置を変える（今は${now}、押すと${next}へ）`
+        : `パネルの位置を変える（押すと${next}へ）`,
     },
     en: {
       count: n => (n === 1 ? '1 list' : `${n} lists`),
@@ -78,6 +82,10 @@
       opJoin: ', ',
       opSep: '; ',
       opNone: 'updated',
+      corners: { tl: 'top left', tr: 'top right', br: 'bottom right', bl: 'bottom left' },
+      moveBtn: (now, next) => now
+        ? `Move panel (now ${now}; press to move to ${next})`
+        : `Move panel (press to move to ${next})`,
     },
   };
   const T = STR[LANG];
@@ -85,7 +93,7 @@
   let convId = null;
   let state = null;
   let scanTimer = null;
-  let host, root, panel, minBtn;
+  let host, root, panel, minBtn, moveBtn;
 
   // ---------- 保存 ----------
   const emptyState = () => ({ sets: {}, setOrder: [], applied: [] });
@@ -186,14 +194,20 @@
       box = p;
     }
     if (!box.parentElement) return;
-    const badge = document.createElement('div');
+    // claude.ai のページ内に置くので、色や文字はページから受け継ぎ、ボタンの既定スタイルだけ打ち消す
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.lang = LANG;
     badge.textContent = obj.kind === KIND_DEF ? T.badgeDef(obj.title || obj.set) : T.badgeOp(describeOp(obj));
     badge.title = T.badgeTitle;
+    badge.setAttribute('aria-expanded', 'false');
     badge.style.cssText =
-      'display:inline-block;margin:6px 0;padding:3px 10px;font-size:12px;opacity:.7;' +
-      'border:1px dashed currentColor;border-radius:999px;cursor:pointer;user-select:none;';
+      'display:inline-block;margin:6px 0;padding:3px 10px;font:inherit;color:inherit;background:transparent;' +
+      'text-align:start;border:1px dashed currentColor;border-radius:999px;cursor:pointer;';
     badge.addEventListener('click', () => {
-      box.style.display = box.style.display === 'none' ? '' : 'none';
+      const show = box.style.display === 'none';
+      box.style.display = show ? '' : 'none';
+      badge.setAttribute('aria-expanded', String(show));
     });
     box.style.display = 'none';
     box.parentElement.insertBefore(badge, box);
@@ -233,12 +247,14 @@
     #asidestock-panel {
       --bg:#FCFCFD; --ink:#1A1A1A; --muted:#666666; --line:#E3E6EB; --frame:#767676;
       --accent:#2F6F8F; --accent-soft:#EAF2F6;
-      position:fixed; z-index:2147483000; width:300px; max-height:70vh; display:flex; flex-direction:column;
+      position:fixed; z-index:2147483000; width:min(22em, calc(100vw - 32px)); max-height:70vh;
+      display:flex; flex-direction:column;
       background:var(--bg); color:var(--ink); border:1px solid var(--frame); border-radius:12px;
       box-shadow:0 6px 24px rgba(15,20,30,.14);
-      font:13px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+      font:14px/1.5 sans-serif;
       overflow:hidden;
     }
+    #asidestock-panel:lang(ja) { font-size:16px; }
     @media (prefers-color-scheme: dark) {
       #asidestock-panel { --bg:#22252B; --ink:#FFFFFF; --muted:#CCCCCC; --line:#343843; --frame:#949494;
                --accent:#7FB8D4; --accent-soft:#2A3640; box-shadow:0 6px 24px rgba(0,0,0,.4); }
@@ -246,14 +262,15 @@
     header { display:flex; align-items:center; gap:8px; padding:8px 10px; cursor:move;
              border-bottom:1px solid var(--line); user-select:none; }
     h2 { margin:0; flex:1; min-width:0; display:flex; align-items:baseline; gap:6px;
-         font-size:13px; font-weight:600; line-height:1.5; }
-    .count { color:var(--muted); font-size:12px; font-weight:400; }
-    button { background:none; border:none; color:var(--muted); cursor:pointer; font:inherit; padding:2px 6px; border-radius:6px; }
+         font-size:1em; font-weight:600; line-height:1.5; }
+    .count { color:var(--muted); font-weight:400; }
+    button { background:none; border:none; color:var(--muted); cursor:pointer; font:inherit;
+             min-width:24px; min-height:24px; padding:2px 6px; border-radius:6px; }
     button:hover { color:var(--accent); }
     button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-    .min-btn { flex:none; width:24px; height:24px; padding:0; display:grid; place-items:center;
-               border:1px solid var(--ink); color:var(--ink); font-size:16px; line-height:1; }
-    .min-btn:hover { color:var(--ink); background:var(--accent-soft); }
+    .head-btn { flex:none; width:28px; height:28px; padding:0; display:grid; place-items:center;
+                border:1px solid var(--ink); color:var(--ink); font-size:16px; line-height:1; }
+    .head-btn:hover { color:var(--ink); background:var(--accent-soft); }
     .body { overflow:auto; padding:6px 8px 10px; }
     #asidestock-panel.min .body { display:none; }
     #asidestock-panel.min header { border-bottom:none; }
@@ -265,12 +282,12 @@
     .item.focus { background:var(--accent-soft); border-left-color:var(--accent); }
     .item.done .item-title, .item.done .desc { text-decoration:line-through; color:var(--muted); }
     .tag { font-weight:600; color:var(--accent); margin-right:6px; }
-    .desc { color:var(--muted); font-size:12px; white-space:pre-wrap; }
-    .desc:empty::before { content:attr(data-placeholder); opacity:.7; }
+    .desc { color:var(--muted); white-space:pre-wrap; }
+    .desc:empty::before { content:attr(data-placeholder); font-style:italic; }
     [contenteditable]:focus { outline:2px solid var(--accent); outline-offset:1px; border-radius:4px; }
-    input { accent-color:var(--accent); margin-top:3px; cursor:pointer; }
-    .add { font-size:12px; margin-top:2px; }
-    .empty { color:var(--muted); font-size:12px; margin:6px 2px; }
+    input { accent-color:var(--accent); width:20px; height:20px; margin:2px 0 0; cursor:pointer; }
+    .add { margin-top:2px; }
+    .empty { color:var(--muted); margin:6px 2px; }
   `;
 
   function el(tag, cls, text) {
@@ -384,16 +401,32 @@
     ids.forEach(sid => body.append(renderSet(sid, state.sets[sid])));
   }
 
+  // 四隅の定位置。左上が既定（右上だと本文にかぶるため上は 72px あける）
+  const CORNERS = ['tl', 'tr', 'br', 'bl'];
+  const cornerOf = () => (CORNERS.includes(ui.corner) ? ui.corner : 'tl');
+
   function placePanel() {
+    const s = panel.style;
     if (ui.pos) {
-      panel.style.left = Math.min(ui.pos.x, innerWidth - 80) + 'px';
-      panel.style.top = Math.min(ui.pos.y, innerHeight - 40) + 'px';
-      panel.style.right = 'auto';
+      s.left = Math.min(ui.pos.x, innerWidth - 80) + 'px';
+      s.top = Math.min(ui.pos.y, innerHeight - 40) + 'px';
+      s.right = s.bottom = 'auto';
     } else {
-      panel.style.left = '16px';
-      panel.style.right = 'auto';
-      panel.style.top = '72px';
+      const c = cornerOf();
+      s.left = c[1] === 'l' ? '16px' : 'auto';
+      s.right = c[1] === 'r' ? '16px' : 'auto';
+      s.top = c[0] === 't' ? '72px' : 'auto';
+      s.bottom = c[0] === 'b' ? '16px' : 'auto';
     }
+    // ドラッグで動かした後は、どの隅にいても「次」は左上から巡る
+    const now = ui.pos ? null : cornerOf();
+    const next = now ? CORNERS[(CORNERS.indexOf(now) + 1) % 4] : 'tl';
+    const moveLabel = T.moveBtn(now && T.corners[now], T.corners[next]);
+    moveBtn.textContent = now ? { tl: '◰', tr: '◳', br: '◲', bl: '◱' }[now] : '◇';
+    moveBtn.title = moveLabel;
+    moveBtn.setAttribute('aria-label', moveLabel);
+    moveBtn.dataset.next = next;
+
     const min = !!ui.min;
     panel.classList.toggle('min', min);
     minBtn.textContent = min ? '+' : '−';
@@ -412,13 +445,23 @@
       `<aside id="asidestock-panel" lang="${LANG}" aria-labelledby="asidestock-title">` +
       `<header title="${T.dragHint}">` +
       `<h2><span class="title" id="asidestock-title">asidestock</span> <span class="count"></span></h2>` +
-      `<button type="button" class="min-btn" aria-controls="asidestock-body"></button>` +
+      `<button type="button" class="head-btn move-btn"></button>` +
+      `<button type="button" class="head-btn min-btn" aria-controls="asidestock-body"></button>` +
       `</header>` +
       `<div class="body" id="asidestock-body"></div>` +
       `</aside>`;
     panel = root.querySelector('#asidestock-panel');
     minBtn = root.querySelector('.min-btn');
+    moveBtn = root.querySelector('.move-btn');
     const header = root.querySelector('header');
+
+    // ドラッグできない人のための代替。押すたびに四隅を巡る
+    moveBtn.addEventListener('click', () => {
+      ui.corner = moveBtn.dataset.next;
+      delete ui.pos;
+      saveUi();
+      placePanel();
+    });
 
     minBtn.addEventListener('click', () => {
       ui.min = !ui.min;
@@ -431,18 +474,21 @@
       const r = panel.getBoundingClientRect();
       const dx = e.clientX - r.left;
       const dy = e.clientY - r.top;
+      let moved = false;
       const move = ev => {
         const x = Math.min(Math.max(0, ev.clientX - dx), innerWidth - 80);
         const y = Math.min(Math.max(0, ev.clientY - dy), innerHeight - 40);
         panel.style.left = x + 'px';
         panel.style.top = y + 'px';
-        panel.style.right = 'auto';
+        panel.style.right = panel.style.bottom = 'auto';
         ui.pos = { x, y };
+        moved = true;
       };
       const up = () => {
         removeEventListener('pointermove', move);
         removeEventListener('pointerup', up);
         saveUi();
+        if (moved) placePanel(); // 位置ボタンの表示を「自由な位置」に切り替える
       };
       addEventListener('pointermove', move);
       addEventListener('pointerup', up);
@@ -452,6 +498,7 @@
     header.addEventListener('dblclick', e => {
       if (e.target.closest('button')) return;
       delete ui.pos;
+      delete ui.corner;
       saveUi();
       placePanel();
     });
